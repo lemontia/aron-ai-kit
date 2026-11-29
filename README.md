@@ -8,3 +8,4 @@
 | [42-sfx](42-sfx/) | 영상 효과음 세트 9개(CC0) + 놓는 규칙 + 크기 값 | 42편부터 모든 롱폼 |
 | [52-kakao-bot](52-kakao-bot/) | 카톡 단톡방 AI 비서 봇(멘션 답·장보기 목록·알림) + 붙이기 전 확인표 | 52편 |
 | [66-claude-ship](66-claude-ship/) | 클로드 /ship · Claude Ship 켜기 전 확인표 + 켜는 순서 + 공식 예시 규칙 | 66편 |
+| [67-claude-mcp](67-claude-mcp/) | 클로드 MCP 연결하기 전 확인표(11-24 업데이트 — Skills · Tasks · Elicitation) | 67편 |
