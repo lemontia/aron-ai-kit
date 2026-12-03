@@ -10,3 +10,6 @@
 | [66-claude-ship](66-claude-ship/) | 클로드 /ship · Claude Ship 켜기 전 확인표 + 켜는 순서 + 공식 예시 규칙 | 66편 |
 | [67-claude-mcp](67-claude-mcp/) | 클로드 MCP 연결하기 전 확인표(11-24 업데이트 — Skills · Tasks · Elicitation) | 67편 |
 | [68-ax-checklist](68-ax-checklist/) | 회사에 AI 들이기 전 체크리스트(AX) + 영상에 쓴 공개 보고서 표 | 68편 |
+| [69-obsidian-connector](69-obsidian-connector/) | 옵시디언 커넥터 붙이기 전 확인표 + 시험 볼트 | 69편 |
+| [70-claude-code-start](70-claude-code-start/) | 클로드 코드 첫 지시문 3개 + 막히는 곳 정리표 | 70편 |
+| [71-gemini-notebook-start](71-gemini-notebook-start/) | 제미나이 노트북 처음 넣어 볼 질문 다섯 줄 + 사이트 만들기 지시문 예시 | 71편 |
