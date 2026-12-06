@@ -14,3 +14,4 @@
 | [70-claude-code-start](70-claude-code-start/) | 클로드 코드 첫 지시문 3개 + 막히는 곳 정리표 | 70편 |
 | [71-gemini-notebook-start](71-gemini-notebook-start/) | 제미나이 노트북 처음 넣어 볼 질문 다섯 줄 + 사이트 만들기 지시문 예시 | 71편 |
 | [72-photo-fix-prompts](72-photo-fix-prompts/) | AI 사진 고치기 지시문 다섯 줄(배경 · 지우기 · 흐린 · 옛날 · 증명사진) + 시험에서 본 것 | 72편 |
+| [73-obsidian-second-brain](73-obsidian-second-brain/) | 옵시디언 세컨드 브레인 시험 메모 10개(볼트 통째로) + 질문 여섯 개 + 시험에서 본 것 | 73편 |
