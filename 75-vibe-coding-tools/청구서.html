@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청구서</title>
+<style>
+  :root{
+    --ink:#1a1d23; --muted:#6b7280; --line:#e5e7eb; --accent:#2f5bea; --bg:#f3f4f6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:18px;-webkit-font-smoothing:antialiased}
+  .toolbar{position:sticky;top:0;z-index:10;display:flex;gap:12px;justify-content:center;
+    padding:16px;background:rgba(243,244,246,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);
+    background:#fff;padding:14px 26px;font-size:18px;font-weight:600;color:var(--ink)}
+  button:hover{border-color:#c7cbd3}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{filter:brightness(1.07)}
+  .paper{max-width:960px;margin:32px auto 80px;background:#fff;border-radius:18px;
+    box-shadow:0 10px 40px rgba(0,0,0,.08);padding:56px 60px}
+  h1{margin:0;font-size:44px;letter-spacing:.4em;font-weight:800}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:32px}
+  .meta{display:grid;grid-template-columns:auto 200px;gap:8px 14px;align-items:center;font-size:16px}
+  .meta label{color:var(--muted);text-align:right}
+  input,textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;background:#fafafa;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+  textarea{resize:vertical;min-height:52px}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:32px}
+  .box{border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .box h2{margin:0 0 14px;font-size:15px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+  .field{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin-bottom:10px;font-size:16px}
+  .field:last-child{margin-bottom:0}
+  .field span{color:var(--muted)}
+  .to-name input{font-size:24px;font-weight:700}
+  .grand{display:flex;justify-content:space-between;align-items:center;background:#f5f7ff;
+    border-radius:14px;padding:22px 26px;margin-bottom:28px}
+  .grand .lbl{font-size:18px;color:var(--muted)}
+  .grand .kor{font-size:16px;color:var(--muted);margin-top:4px}
+  .grand .amt{font-size:36px;font-weight:800;color:var(--accent)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:15px;color:var(--muted);font-weight:700;text-align:left;
+    padding:12px 8px;border-bottom:2px solid var(--ink)}
+  td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .c-no{width:48px;text-align:center;color:var(--muted)}
+  .c-qty{width:110px}.c-price{width:170px}.c-amt{width:170px;text-align:right;font-weight:600}
+  .c-del{width:48px;text-align:center}
+  td.c-qty input,td.c-price input{text-align:right}
+  .del{border:none;background:none;padding:6px 10px;font-size:22px;color:#b0b4bc;border-radius:8px}
+  .del:hover{color:#e11d48;background:#fff1f2}
+  .add{margin-top:14px;width:100%;border-style:dashed;color:var(--accent)}
+  .sum{margin-left:auto;width:380px;margin-top:28px;font-size:18px}
+  .sum div{display:flex;justify-content:space-between;padding:10px 4px}
+  .sum .total{border-top:2px solid var(--ink);margin-top:6px;padding-top:14px;font-size:24px;font-weight:800}
+  .note{margin-top:36px}
+  .note h2{font-size:15px;color:var(--muted);margin:0 0 10px;letter-spacing:.1em}
+  .foot{margin-top:40px;text-align:center;color:var(--muted);font-size:15px}
+
+  @media (max-width:760px){
+    .paper{padding:28px 20px;margin:16px}
+    .parties{grid-template-columns:1fr}
+    .head{flex-direction:column;align-items:flex-start;gap:20px}
+    .sum{width:100%}
+  }
+
+  @page{size:A4;margin:14mm}
+  @media print{
+    html,body{background:#fff;font-size:11pt}
+    .no-print,.toolbar,.add,.c-del,.del{display:none!important}
+    .paper{margin:0;max-width:none;box-shadow:none;border-radius:0;padding:0}
+    input,textarea{border:none;background:none;padding:2px 0;box-shadow:none!important;resize:none}
+    textarea{overflow:hidden}
+    h1{font-size:28pt}
+    .meta{font-size:10pt}
+    .meta input{text-align:right}
+    .box{padding:12px 14px}
+    .field{font-size:10pt;margin-bottom:4px}
+    .to-name input{font-size:15pt}
+    .grand{padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .grand .amt{font-size:20pt}
+    th{font-size:9.5pt;padding:8px 6px}
+    td{padding:6px}
+    tr.empty{display:none}
+    .sum{width:300px;font-size:11pt}
+    .sum div{padding:5px 2px}
+    .sum .total{font-size:14pt}
+    .note.empty{display:none}
+    .paper,table,tr{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="addRow()">＋ 품목 추가</button>
+  <button onclick="resetAll()">새 청구서</button>
+  <button class="primary" onclick="window.print()">🖨 인쇄하기</button>
+</div>
+
+<div class="paper">
+  <div class="head">
+    <h1>청구서</h1>
+    <div class="meta">
+      <label for="no">청구번호</label><input id="no">
+      <label for="date">발행일</label><input id="date" type="date">
+      <label for="due">입금기한</label><input id="due" type="date">
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="box">
+      <h2>받는 분</h2>
+      <div class="field to-name"><span>상호/성명</span><input id="toName" placeholder="받는 사람"></div>
+      <div class="field"><span>담당자</span><input id="toPerson" placeholder="담당자 (선택)"></div>
+      <div class="field"><span>연락처</span><input id="toContact" placeholder="이메일 또는 전화"></div>
+    </div>
+    <div class="box">
+      <h2>보내는 분</h2>
+      <div class="field"><span>상호</span><input id="fromName" data-save placeholder="내 상호"></div>
+      <div class="field"><span>사업자번호</span><input id="fromBiz" data-save placeholder="000-00-00000"></div>
+      <div class="field"><span>연락처</span><input id="fromContact" data-save placeholder="전화 / 이메일"></div>
+      <div class="field"><span>입금계좌</span><input id="fromBank" data-save placeholder="은행 계좌번호 예금주"></div>
+    </div>
+  </div>
+
+  <div class="grand">
+    <div>
+      <div class="lbl">청구 금액 (부가세 포함)</div>
+      <div class="kor" id="korAmt">일금 영원정</div>
+    </div>
+    <div class="amt" id="grandTop">₩0</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="c-no">#</th>
+        <th>품목</th>
+        <th class="c-qty" style="text-align:right">수량</th>
+        <th class="c-price" style="text-align:right">단가</th>
+        <th class="c-amt">금액</th>
+        <th class="c-del no-print"></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button class="add" onclick="addRow()">＋ 품목 추가</button>
+
+  <div class="sum">
+    <div><span>공급가액</span><span id="subtotal">0원</span></div>
+    <div><span>부가세 (10%)</span><span id="vat">0원</span></div>
+    <div class="total"><span>합계</span><span id="total">0원</span></div>
+  </div>
+
+  <div class="note" id="noteWrap">
+    <h2>비고</h2>
+    <textarea id="note" rows="2" placeholder="메모 (선택)"></textarea>
+  </div>
+
+  <div class="foot">위 금액을 청구합니다. 감사합니다.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+const num = s => Number(String(s).replace(/[^\d.-]/g,'')) || 0;
+
+function korean(n){
+  if(!n) return '영';
+  const d=['','일','이','삼','사','오','육','칠','팔','구'], u=['','십','백','천'], b=['','만','억','조'];
+  let out='', g=0;
+  while(n>0){
+    let part=n%10000, s='';
+    for(let i=0;part>0;i++,part=Math.floor(part/10)){
+      const x=part%10; if(x) s=d[x]+u[i]+s;
+    }
+    if(s) out=s+b[g]+out;
+    n=Math.floor(n/10000); g++;
+  }
+  return out;
+}
+
+function addRow(name='',qty='1',price=''){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td class="c-no"></td>
+    <td><input class="name" placeholder="품목명" value=""></td>
+    <td class="c-qty"><input class="qty" inputmode="decimal" value=""></td>
+    <td class="c-price"><input class="price" inputmode="numeric" placeholder="0" value=""></td>
+    <td class="c-amt">0</td>
+    <td class="c-del"><button class="del" title="삭제">×</button></td>`;
+  tr.querySelector('.name').value=name;
+  tr.querySelector('.qty').value=qty;
+  tr.querySelector('.price').value=price?fmt(num(price)):'';
+  tr.querySelector('.del').onclick=()=>{tr.remove(); if(!$('rows').children.length) addRow(); calc();};
+  const p=tr.querySelector('.price');
+  p.addEventListener('input',()=>{
+    const v=num(p.value); p.value=p.value.trim()===''?'':fmt(v);
+  });
+  tr.addEventListener('input',calc);
+  $('rows').appendChild(tr);
+  calc();
+  return tr;
+}
+
+function calc(){
+  let sub=0;
+  [...$('rows').children].forEach((tr,i)=>{
+    tr.querySelector('.c-no').textContent=i+1;
+    const q=num(tr.querySelector('.qty').value), p=num(tr.querySelector('.price').value);
+    const a=Math.round(q*p); sub+=a;
+    tr.querySelector('.c-amt').textContent=fmt(a);
+    tr.classList.toggle('empty', !tr.querySelector('.name').value.trim() && !a);
+  });
+  const vat=Math.round(sub*0.1), total=sub+vat;
+  $('subtotal').textContent=fmt(sub)+'원';
+  $('vat').textContent=fmt(vat)+'원';
+  $('total').textContent=fmt(total)+'원';
+  $('grandTop').textContent='₩'+fmt(total);
+  $('korAmt').textContent='일금 '+korean(total)+'원정';
+  $('noteWrap').classList.toggle('empty', !$('note').value.trim());
+}
+
+function today(offset=0){
+  const d=new Date(); d.setDate(d.getDate()+offset);
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+function resetAll(){
+  if(!confirm('받는 분과 품목을 모두 지우고 새로 작성할까요?')) return;
+  init();
+}
+
+function init(){
+  ['toName','toPerson','toContact','note'].forEach(id=>$(id).value='');
+  $('date').value=today(); $('due').value=today(14);
+  $('no').value=today().replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
+  $('rows').innerHTML='';
+  addRow(); addRow(); addRow();
+}
+
+// 보내는 분 정보는 브라우저에 기억
+document.querySelectorAll('[data-save]').forEach(el=>{
+  el.value=localStorage.getItem('inv_'+el.id)||'';
+  el.addEventListener('input',()=>localStorage.setItem('inv_'+el.id,el.value));
+});
+$('note').addEventListener('input',calc);
+window.addEventListener('beforeprint',calc);
+
+init();
+</script>
+</body>
+</html>

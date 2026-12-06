@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동호회 회비 정산</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --green: #059669;
+    --red: #dc2626;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+  h1 { font-size: 40px; margin: 0; letter-spacing: -1px; }
+  h2 { font-size: 26px; margin: 0 0 18px; display: flex; justify-content: space-between; align-items: center; }
+  h2 small { font-size: 18px; color: var(--muted); font-weight: 500; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+  .card { background: var(--card); border-radius: var(--radius); padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+  .row { display: grid; grid-template-columns: 1fr 170px 48px; gap: 10px; margin-bottom: 12px; }
+  input {
+    width: 100%; font-size: 20px; padding: 14px 16px;
+    border: 2px solid var(--line); border-radius: 12px; outline: none;
+    font-family: inherit; color: var(--text); background: #fff;
+  }
+  input:focus { border-color: var(--primary); }
+  input.num { text-align: right; }
+  button {
+    font-family: inherit; font-size: 20px; cursor: pointer; border: none; border-radius: 12px;
+  }
+  .del { background: #f3f4f6; color: var(--muted); font-size: 24px; }
+  .del:hover { background: #fee2e2; color: var(--red); }
+  .add { width: 100%; padding: 14px; background: var(--primary-soft); color: var(--primary); font-weight: 700; margin-top: 4px; }
+  .add:hover { background: #dbeafe; }
+  .reset { padding: 12px 20px; background: #fff; color: var(--muted); border: 2px solid var(--line); }
+  .reset:hover { color: var(--red); border-color: var(--red); }
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0; }
+  @media (max-width: 860px) { .summary { grid-template-columns: 1fr; } }
+  .stat { background: var(--card); border-radius: var(--radius); padding: 26px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+  .stat .label { color: var(--muted); font-size: 18px; }
+  .stat .value { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+  .stat.highlight { background: var(--primary); color: #fff; }
+  .stat.highlight .label { color: rgba(255,255,255,.8); }
+  table { width: 100%; border-collapse: collapse; font-size: 21px; }
+  th, td { padding: 16px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 18px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.refund { font-weight: 800; font-size: 24px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .note { color: var(--muted); font-size: 17px; margin-top: 16px; }
+  .empty { color: var(--muted); text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💰 동호회 회비 정산</h1>
+    <button class="reset" onclick="resetAll()">전체 초기화</button>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>회원 · 낸 회비 <small id="memberCount"></small></h2>
+      <div id="members"></div>
+      <button class="add" onclick="addMember()">+ 회원 추가</button>
+    </section>
+
+    <section class="card">
+      <h2>지출 항목 <small id="expenseCount"></small></h2>
+      <div id="expenses"></div>
+      <button class="add" onclick="addExpense()">+ 지출 추가</button>
+    </section>
+  </div>
+
+  <div class="summary">
+    <div class="stat"><div class="label">걷은 회비</div><div class="value" id="totalIn">0원</div></div>
+    <div class="stat"><div class="label">쓴 돈</div><div class="value" id="totalOut">0원</div></div>
+    <div class="stat highlight"><div class="label">남은 돈</div><div class="value" id="remain">0원</div></div>
+  </div>
+
+  <section class="card">
+    <h2>한 사람당 돌려줄 돈</h2>
+    <table>
+      <thead>
+        <tr><th>이름</th><th>낸 회비</th><th>부담액</th><th>돌려줄 돈</th></tr>
+      </thead>
+      <tbody id="result"></tbody>
+    </table>
+    <p class="note">부담액 = 쓴 돈 ÷ 회원 수 · 돌려줄 돈 = 낸 회비 − 부담액 (빨간색은 더 내야 할 금액)</p>
+  </section>
+</div>
+
+<script>
+  const KEY = 'club-fee-settlement-v1';
+  let state = load() || {
+    members: [{ name: '', amount: '' }, { name: '', amount: '' }, { name: '', amount: '' }],
+    expenses: [{ name: '', amount: '' }, { name: '', amount: '' }]
+  };
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  const toNum = v => Number(String(v).replace(/[^\d-]/g, '')) || 0;
+  const won = n => (n < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('ko-KR') + '원';
+  const fmtInput = v => { const n = toNum(v); return v === '' ? '' : n.toLocaleString('ko-KR'); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function renderList(type, placeholder) {
+    const el = document.getElementById(type);
+    el.innerHTML = state[type].map((item, i) => `
+      <div class="row">
+        <input placeholder="${placeholder}" value="${esc(item.name)}"
+               oninput="update('${type}', ${i}, 'name', this.value)">
+        <input class="num" inputmode="numeric" placeholder="0" value="${fmtInput(item.amount)}"
+               oninput="updateAmount('${type}', ${i}, this)">
+        <button class="del" title="삭제" onclick="removeItem('${type}', ${i})">×</button>
+      </div>`).join('');
+  }
+
+  function render() {
+    renderList('members', '이름');
+    renderList('expenses', '항목 (예: 식비)');
+    calc();
+  }
+
+  function calc() {
+    const members = state.members.filter(m => m.name.trim() || toNum(m.amount));
+    const totalIn = state.members.reduce((s, m) => s + toNum(m.amount), 0);
+    const totalOut = state.expenses.reduce((s, e) => s + toNum(e.amount), 0);
+    const remain = totalIn - totalOut;
+    const share = members.length ? totalOut / members.length : 0;
+
+    document.getElementById('totalIn').textContent = won(totalIn);
+    document.getElementById('totalOut').textContent = won(totalOut);
+    document.getElementById('remain').textContent = won(remain);
+    document.getElementById('memberCount').textContent = members.length + '명';
+    document.getElementById('expenseCount').textContent = state.expenses.filter(e => toNum(e.amount)).length + '건';
+
+    const tbody = document.getElementById('result');
+    if (!members.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">회원을 입력하세요</td></tr>';
+      return;
+    }
+    tbody.innerHTML = members.map((m, i) => {
+      const paid = toNum(m.amount);
+      const refund = paid - share;
+      const cls = refund < 0 ? 'neg' : 'pos';
+      return `<tr>
+        <td>${esc(m.name.trim() || '회원 ' + (i + 1))}</td>
+        <td>${won(paid)}</td>
+        <td>${won(share)}</td>
+        <td class="refund ${cls}">${won(refund)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function update(type, i, key, value) {
+    state[type][i][key] = value;
+    save(); calc();
+  }
+
+  function updateAmount(type, i, input) {
+    const raw = input.value.replace(/[^\d]/g, '');
+    state[type][i].amount = raw;
+    const pos = input.value.length - input.selectionStart;
+    input.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+    const newPos = Math.max(0, input.value.length - pos);
+    input.setSelectionRange(newPos, newPos);
+    save(); calc();
+  }
+
+  function addMember() { state.members.push({ name: '', amount: '' }); save(); render(); focusLast('members'); }
+  function addExpense() { state.expenses.push({ name: '', amount: '' }); save(); render(); focusLast('expenses'); }
+  function focusLast(type) {
+    const rows = document.querySelectorAll('#' + type + ' .row');
+    rows[rows.length - 1]?.querySelector('input').focus();
+  }
+  function removeItem(type, i) { state[type].splice(i, 1); save(); render(); }
+
+  function resetAll() {
+    if (!confirm('모든 입력을 지울까요?')) return;
+    state = { members: [{ name: '', amount: '' }], expenses: [{ name: '', amount: '' }] };
+    save(); render();
+  }
+
+  render();
+</script>
+</body>
+</html>
