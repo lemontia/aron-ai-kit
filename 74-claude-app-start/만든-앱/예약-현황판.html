@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유튜브 채널 예약 현황판</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #f4f5f7;
+    color: #1f2328;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    border: 1px solid #d0d7de;
+  }
+  .pill.ok { color: #1a7f37; border-color: #a6e3b5; background: #eefbf1; }
+  .pill.empty { color: #b42318; border-color: #f5b5ae; background: #fff0ee; }
+  .wrap { overflow-x: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
+  th, td { border: 1px solid #e3e6ea; padding: 10px; vertical-align: top; text-align: left; }
+  thead th { background: #24292f; color: #fff; font-size: 13px; position: sticky; top: 0; }
+  thead th .sub { display: block; font-weight: 400; opacity: .7; font-size: 12px; margin-top: 2px; }
+  thead th.longform { background: #6e40c9; }
+  tbody th { background: #fafbfc; width: 130px; white-space: nowrap; }
+  tbody th .date { font-size: 15px; }
+  tbody th .dow { display: block; font-size: 12px; color: #57606a; font-weight: 400; margin-top: 2px; }
+  tbody th.weekend .dow { color: #cf222e; }
+  td.slot { width: 22%; }
+  td.slot.booked { background: #fff; }
+  td.slot.empty { background: #ffe5e2; }
+  .title { font-size: 14px; line-height: 1.4; margin-bottom: 8px; word-break: keep-all; }
+  td.slot.empty .title { color: #b42318; font-style: italic; }
+  .status {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .status.booked { background: #dafbe1; color: #1a7f37; }
+  .status.empty { background: #d1242f; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📺 업로드 예약 현황판</h1>
+  <div class="summary" id="summary"></div>
+</header>
+<div class="wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>날짜</th>
+        <th class="longform">롱폼<span class="sub">17:00</span></th>
+        <th>쇼츠<span class="sub">08:00</span></th>
+        <th>쇼츠<span class="sub">16:00</span></th>
+        <th>쇼츠<span class="sub">19:00</span></th>
+      </tr>
+    </thead>
+    <tbody id="board"></tbody>
+  </table>
+</div>
+
+<script>
+  const START_DATE = "2026-12-14";
+  const DAYS = 7;
+  const SLOTS = [
+    { key: "long-1700",  label: "롱폼 17:00" },
+    { key: "short-0800", label: "쇼츠 08:00" },
+    { key: "short-1600", label: "쇼츠 16:00" },
+    { key: "short-1900", label: "쇼츠 19:00" }
+  ];
+  const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+
+  // 예시 데이터 (비어 있는 칸은 항목 없음)
+  const schedule = {
+    "2026-12-14": {
+      "long-1700":  "겨울 캠핑 장비 총정리 | 초보자 필수템 10가지",
+      "short-0800": "아침 5분 스트레칭 루틴",
+      "short-1600": "캠핑 핫팩 꿀팁 하나",
+      "short-1900": "텐트 30초 만에 치기"
+    },
+    "2026-12-15": {
+      "long-1700":  "1박 2일 설산 백패킹 브이로그",
+      "short-0800": "등산 전 꼭 챙길 것 3가지",
+      "short-1900": "눈 덮인 정상 타임랩스"
+    },
+    "2026-12-16": {
+      "short-0800": "보온병 커피 레시피",
+      "short-1600": "장갑 하나로 손 시림 해결"
+    },
+    "2026-12-17": {
+      "long-1700":  "구독자 Q&A: 장비 구매 고민 상담",
+      "short-0800": "오늘의 캠핑 한 끼",
+      "short-1600": "침낭 고르는 법 1분 요약",
+      "short-1900": "불멍 ASMR 60초"
+    },
+    "2026-12-18": {
+      "long-1700":  "크리스마스 캠핑 준비하기",
+      "short-1600": "트리 장식 캠핑 버전"
+    },
+    "2026-12-19": {
+      "short-0800": "주말 캠핑장 추천 TOP3",
+      "short-1900": "캠핑 산타 등장?!"
+    },
+    "2026-12-20": {
+      "long-1700":  "한 해 결산: 올해 최고의 캠핑지",
+      "short-0800": "2026 베스트 장면 모음"
+    }
+  };
+
+  function addDays(isoDate, n) {
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + n));
+    return dt;
+  }
+  function toISO(dt) {
+    return dt.toISOString().slice(0, 10);
+  }
+  function escapeHTML(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  const board = document.getElementById("board");
+  let booked = 0, empty = 0;
+
+  for (let i = 0; i < DAYS; i++) {
+    const dt = addDays(START_DATE, i);
+    const iso = toISO(dt);
+    const dow = dt.getUTCDay();
+    const dayData = schedule[iso] || {};
+
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    if (dow === 0 || dow === 6) th.classList.add("weekend");
+    th.innerHTML = `<span class="date">${dt.getUTCMonth() + 1}/${dt.getUTCDate()}</span><span class="dow">${iso} (${DOW[dow]})</span>`;
+    tr.appendChild(th);
+
+    SLOTS.forEach(slot => {
+      const title = dayData[slot.key];
+      const isBooked = Boolean(title && title.trim());
+      isBooked ? booked++ : empty++;
+
+      const td = document.createElement("td");
+      td.className = "slot " + (isBooked ? "booked" : "empty");
+      td.title = `${iso} ${slot.label}`;
+      td.innerHTML = `
+        <div class="title">${isBooked ? escapeHTML(title) : "제목 없음"}</div>
+        <span class="status ${isBooked ? "booked" : "empty"}">${isBooked ? "예약됨" : "비어 있음"}</span>
+      `;
+      tr.appendChild(td);
+    });
+
+    board.appendChild(tr);
+  }
+
+  document.getElementById("summary").innerHTML = `
+    <span class="pill">${START_DATE} ~ ${toISO(addDays(START_DATE, DAYS - 1))}</span>
+    <span class="pill ok">예약됨 ${booked}</span>
+    <span class="pill empty">비어 있음 ${empty}</span>
+  `;
+</script>
+</body>
+</html>

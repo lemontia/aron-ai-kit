@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>물 마시기 알림</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: linear-gradient(180deg, #e8f4fd 0%, #d0e8fa 100%);
+    color: #1d3a52;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(30, 90, 140, 0.15);
+    padding: 56px 48px;
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+  }
+  h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+  .date { font-size: 1.1rem; color: #6b8aa3; margin-bottom: 40px; }
+  .count { font-size: 9rem; font-weight: 800; line-height: 1; color: #2196f3; }
+  .unit { font-size: 1.6rem; color: #6b8aa3; margin: 8px 0 32px; }
+  .glasses {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    min-height: 48px; margin-bottom: 40px; font-size: 2.2rem;
+  }
+  .btn-drink {
+    width: 100%; padding: 28px; font-size: 1.8rem; font-weight: 700;
+    color: #fff; background: #2196f3; border: none; border-radius: 20px;
+    cursor: pointer; transition: transform .1s, background .2s;
+  }
+  .btn-drink:hover { background: #1a85db; }
+  .btn-drink:active { transform: scale(0.97); }
+  .row { display: flex; gap: 12px; margin-top: 16px; }
+  .btn-sub {
+    flex: 1; padding: 18px; font-size: 1.15rem; font-weight: 600;
+    color: #1d3a52; background: #eef5fb; border: none; border-radius: 16px;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-sub:hover { background: #dcebf7; }
+  .next { margin-top: 36px; font-size: 1.2rem; color: #6b8aa3; }
+  .next strong { color: #1d3a52; font-variant-numeric: tabular-nums; }
+  .perm {
+    margin-top: 20px; padding: 14px 20px; font-size: 1.05rem;
+    background: #fff4e0; color: #8a5a00; border: none; border-radius: 12px;
+    cursor: pointer; display: none;
+  }
+  .toast {
+    position: fixed; top: 32px; left: 50%;
+    transform: translateX(-50%) translateY(-200%);
+    background: #2196f3; color: #fff; font-size: 1.6rem; font-weight: 700;
+    padding: 24px 40px; border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(33, 150, 243, 0.4);
+    transition: transform .4s ease; cursor: pointer; z-index: 10;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">💧 물 한 잔 마실 시간이에요</div>
+
+  <div class="card">
+    <h1>💧 물 마시기</h1>
+    <div class="date" id="date"></div>
+
+    <div class="count" id="count">0</div>
+    <div class="unit">잔</div>
+    <div class="glasses" id="glasses"></div>
+
+    <button class="btn-drink" id="drink">+ 한 잔 마셨어요</button>
+    <div class="row">
+      <button class="btn-sub" id="undo">− 하나 빼기</button>
+      <button class="btn-sub" id="reset">초기화</button>
+    </div>
+
+    <div class="next">다음 알림까지 <strong id="timer">60:00</strong></div>
+    <button class="perm" id="perm">🔔 브라우저 알림 켜기</button>
+  </div>
+
+<script>
+  const HOUR = 60 * 60 * 1000;
+  const todayKey = () => {
+    const d = new Date();
+    return `water-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  };
+
+  const $ = id => document.getElementById(id);
+  let currentKey = todayKey();
+  let count = parseInt(localStorage.getItem(currentKey) || "0", 10);
+  let nextAt = Date.now() + HOUR;
+
+  function render() {
+    const d = new Date();
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    $("date").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+    $("count").textContent = count;
+    $("glasses").textContent = "🥛".repeat(Math.min(count, 20)) + (count > 20 ? " …" : "");
+  }
+
+  function save() {
+    localStorage.setItem(currentKey, count);
+    render();
+  }
+
+  function remind() {
+    const msg = "물 한 잔 마실 시간이에요";
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("💧 물 마시기", { body: msg });
+    }
+    const t = $("toast");
+    t.classList.add("show");
+    clearTimeout(remind.hide);
+    remind.hide = setTimeout(() => t.classList.remove("show"), 10000);
+  }
+
+  function tick() {
+    // 날짜가 바뀌면 자동으로 새로 시작
+    if (todayKey() !== currentKey) {
+      currentKey = todayKey();
+      count = parseInt(localStorage.getItem(currentKey) || "0", 10);
+      render();
+    }
+    let left = nextAt - Date.now();
+    if (left <= 0) {
+      remind();
+      nextAt = Date.now() + HOUR;
+      left = HOUR;
+    }
+    const m = Math.floor(left / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    $("timer").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  $("drink").onclick = () => {
+    count++; save();
+    $("toast").classList.remove("show");
+    nextAt = Date.now() + HOUR;
+  };
+  $("undo").onclick = () => { if (count > 0) { count--; save(); } };
+  $("reset").onclick = () => {
+    if (confirm("오늘 기록을 초기화할까요?")) { count = 0; save(); }
+  };
+  $("toast").onclick = () => $("toast").classList.remove("show");
+
+  if ("Notification" in window && Notification.permission === "default") {
+    $("perm").style.display = "inline-block";
+    $("perm").onclick = () => Notification.requestPermission().then(p => {
+      if (p !== "default") $("perm").style.display = "none";
+    });
+  }
+
+  render();
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

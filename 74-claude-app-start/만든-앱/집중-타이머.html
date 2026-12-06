@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>25분 집중 타이머</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+  }
+  .card {
+    text-align: center;
+    padding: 64px 80px;
+    background: #fff;
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  h1 { font-size: 22px; font-weight: 600; color: #86868b; letter-spacing: 0.04em; }
+  #time {
+    font-size: clamp(96px, 18vw, 200px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    margin: 16px 0 32px;
+  }
+  .buttons { display: flex; gap: 16px; justify-content: center; }
+  button {
+    font-size: 22px;
+    font-weight: 600;
+    padding: 18px 48px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  #start { background: #e5484d; color: #fff; }
+  #reset { background: #ececf0; color: #1d1d1f; }
+  #count { margin-top: 40px; font-size: 22px; color: #86868b; }
+  #count strong { color: #e5484d; font-size: 28px; }
+  #toast {
+    position: fixed;
+    top: 32px;
+    left: 50%;
+    transform: translate(-50%, -150%);
+    background: #1d1d1f;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 600;
+    padding: 20px 40px;
+    border-radius: 20px;
+    transition: transform 0.4s ease;
+    cursor: pointer;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <div id="toast">☕ 5분 쉬세요</div>
+  <div class="card">
+    <h1>집중 시간</h1>
+    <div id="time">25:00</div>
+    <div class="buttons">
+      <button id="start">시작</button>
+      <button id="reset">초기화</button>
+    </div>
+    <div id="count">오늘 완료 <strong id="done">0</strong>회</div>
+  </div>
+
+<script>
+  const DURATION = 25 * 60 * 1000;
+  const timeEl = document.getElementById('time');
+  const startBtn = document.getElementById('start');
+  const resetBtn = document.getElementById('reset');
+  const doneEl = document.getElementById('done');
+  const toast = document.getElementById('toast');
+
+  let remaining = DURATION;
+  let endAt = null;
+  let tick = null;
+
+  const todayKey = () => 'pomodoro-' + new Date().toLocaleDateString('sv-SE');
+  const getCount = () => parseInt(localStorage.getItem(todayKey()) || '0', 10);
+  const showCount = () => { doneEl.textContent = getCount(); };
+
+  function render(ms) {
+    const total = Math.ceil(ms / 1000);
+    const m = String(Math.floor(total / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    timeEl.textContent = `${m}:${s}`;
+    document.title = endAt ? `${m}:${s} · 집중` : '25분 집중 타이머';
+  }
+
+  function start() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    endAt = Date.now() + remaining;
+    tick = setInterval(update, 250);
+    startBtn.textContent = '일시정지';
+    update();
+  }
+
+  function pause() {
+    clearInterval(tick);
+    remaining = Math.max(0, endAt - Date.now());
+    endAt = null;
+    startBtn.textContent = '계속';
+    render(remaining);
+  }
+
+  function reset() {
+    clearInterval(tick);
+    endAt = null;
+    remaining = DURATION;
+    startBtn.textContent = '시작';
+    render(remaining);
+  }
+
+  function update() {
+    const left = endAt - Date.now();
+    if (left <= 0) { finish(); return; }
+    render(left);
+  }
+
+  function finish() {
+    localStorage.setItem(todayKey(), getCount() + 1);
+    showCount();
+    reset();
+    notify();
+  }
+
+  function notify() {
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 8000);
+    beep();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('25분 완료!', { body: '5분 쉬세요 ☕' });
+    }
+  }
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach(t => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.25, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime + t);
+        o.stop(ctx.currentTime + t + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  startBtn.addEventListener('click', () => (endAt ? pause() : start()));
+  resetBtn.addEventListener('click', reset);
+  toast.addEventListener('click', () => toast.classList.remove('show'));
+
+  showCount();
+  render(remaining);
+</script>
+</body>
+</html>
