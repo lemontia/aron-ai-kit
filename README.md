@@ -18,3 +18,4 @@
 | [77-meta-muse-prompts](77-meta-muse-prompts/) | 메타 뮤즈에 처음 시킬 지시문 다섯 개(끝에 '하지 마' 한 줄) + 알아 둘 것 | 77편 |
 | [78-claude-duet-prompts](78-claude-duet-prompts/) | 클로드 듀엣에 처음 시킬 지시문 다섯 개(끝에 '하지 마' 한 줄) + 알아 둘 것 | 78편 |
 | [79-gpt-astra-video-prompts](79-gpt-astra-video-prompts/) | GPT-6.3 Astra 에 영상·녹음을 맡기는 지시문 다섯 줄(회의 · 강의 · 화면 녹화 · 통화 · 끝 한 줄) + 알아 둘 것 | 79편 |
+| [80-pickle-call-checklist](80-pickle-call-checklist/) | 피클(AI 비서)에게 전화 시키기 전 확인표 — 맡길 전화 · 직접 할 전화 · 세 가지 확인 | 80편 |
