@@ -21,3 +21,4 @@
 | [80-pickle-call-checklist](80-pickle-call-checklist/) | 피클(AI 비서)에게 전화 시키기 전 확인표 — 맡길 전화 · 직접 할 전화 · 세 가지 확인 | 80편 |
 | [81-ai-assistant-app-picker](81-ai-assistant-app-picker/) | AI 비서 앱 고르는 표 — 듀엣 · 뮤즈 · 피클 · dots 상황별 · 돈 · 처음 시킬 일 · 확인 네 가지 | 81편 |
 | [82-google-translate-live-guide](82-google-translate-live-guide/) | 구글 번역 실시간 통역 — 상황별 한 장 + 떠나기 전 체크리스트 + 말하는 요령 세 가지 | 82편 |
+| [83-ai-photo-check](83-ai-photo-check/) | 받은 사진 확인 순서 다섯 칸 + Gemini 답 읽는 법 + 알아 둘 것 | 83편 |
