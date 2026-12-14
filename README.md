@@ -22,3 +22,4 @@
 | [81-ai-assistant-app-picker](81-ai-assistant-app-picker/) | AI 비서 앱 고르는 표 — 듀엣 · 뮤즈 · 피클 · dots 상황별 · 돈 · 처음 시킬 일 · 확인 네 가지 | 81편 |
 | [82-google-translate-live-guide](82-google-translate-live-guide/) | 구글 번역 실시간 통역 — 상황별 한 장 + 떠나기 전 체크리스트 + 말하는 요령 세 가지 | 82편 |
 | [83-ai-photo-check](83-ai-photo-check/) | 받은 사진 확인 순서 다섯 칸 + Gemini 답 읽는 법 + 알아 둘 것 | 83편 |
+| [84-qwen4-local](84-qwen4-local/) | 램별로 되는지 한 장 + LM Studio 설치 순서 + 막힐 때 + 무엇을 맡기나 | 84편 |
