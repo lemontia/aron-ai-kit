@@ -23,3 +23,4 @@
 | [82-google-translate-live-guide](82-google-translate-live-guide/) | 구글 번역 실시간 통역 — 상황별 한 장 + 떠나기 전 체크리스트 + 말하는 요령 세 가지 | 82편 |
 | [83-ai-photo-check](83-ai-photo-check/) | 받은 사진 확인 순서 다섯 칸 + Gemini 답 읽는 법 + 알아 둘 것 | 83편 |
 | [84-qwen4-local](84-qwen4-local/) | 램별로 되는지 한 장 + LM Studio 설치 순서 + 막힐 때 + 무엇을 맡기나 | 84편 |
+| [86-skydive-before-you-pay](86-skydive-before-you-pay/) | ChatGPT 스카이다이브 결제 전 확인표 여섯 줄 + 지금 되는 것 넷 비교 + 처음 시켜 볼 말 세 가지(한국어·영어) | 86편 |
